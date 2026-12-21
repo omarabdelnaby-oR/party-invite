@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>You’re invited to Omar’s Winter Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b9262d;--wine:#4a0b12;--pink:#e79aa3;--cream:#f8eadf;--gold:#e4bd72}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Libre Caslon Text',Georgia,serif;color:var(--cream);
+  background:radial-gradient(circle at 50% 45%,transparent 15%,rgba(45,0,8,.75) 100%),
+  repeating-linear-gradient(92deg,#a81f29 0 42px,#c9606c 42px 60px,#a81f29 60px 64px)}
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:1}#confetti{z-index:20}
+
+/* soft golden bokeh lights */
+.bokeh{position:fixed;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,214,130,.55),rgba(255,190,90,0) 70%);
+  animation:glow 5s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.25;transform:scale(.85)}to{opacity:.9;transform:scale(1.1)}}
+
+/* envelope stage */
+main{position:relative;z-index:2;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;transition:opacity .5s}
+main.gone{opacity:0;pointer-events:none}
+#envelope{--w:min(88vw,440px,75vh);position:relative;width:var(--w);height:calc(var(--w)*.68);
+  background:none;perspective:1200px;margin-top:40px}
+.layer,.face{position:absolute;inset:0}
+.back{background:#8e1a23;border-radius:8px;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.letter{position:absolute;left:7%;right:7%;top:6%;height:88%;z-index:2;background:#fffaf4;border-radius:6px;
+  overflow:hidden;transition:transform 1s cubic-bezier(.3,.8,.3,1);box-shadow:0 -3px 14px rgba(0,0,0,.25)}
+.letter img{width:100%;height:100%;object-fit:contain;padding:5px}
+.pocket{z-index:3;border-radius:8px;overflow:hidden;pointer-events:none}
+.pocket i{position:absolute;inset:0}
+.pocket .l{background:#efdcc9;clip-path:polygon(0 0,52% 56%,0 100%)}
+.pocket .r{background:#ead5c0;clip-path:polygon(100% 0,48% 56%,100% 100%)}
+.pocket .b{background:linear-gradient(#f9ecdf,#f1dfcb);clip-path:polygon(0 100%,50% 42%,100% 100%)}
+.flap{position:absolute;left:0;top:0;width:100%;height:60%;z-index:4;transform-origin:top;
+  transform-style:preserve-3d;transition:transform .8s ease-in-out}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.outer{background:linear-gradient(#e9d3bd,#fbf0e5);clip-path:polygon(0 0,100% 0,50% 100%)}
+.inner{transform:rotateX(180deg);clip-path:polygon(0 100%,100% 100%,50% 0);
+  background:repeating-linear-gradient(90deg,#a81f29 0 16px,#c9606c 16px 22px)}
+.address{position:absolute;z-index:3;left:0;right:0;bottom:8%;color:var(--red);pointer-events:none;
+  font:600 clamp(1.3rem,6vw,1.9rem) 'Dancing Script',cursive;padding:0 16px;overflow-wrap:anywhere}
+
+/* wax seal */
+.seal{position:absolute;z-index:5;left:50%;top:60%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.seal span{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--w)*.09);color:#ffd9d9;
+  border-radius:47% 53% 50% 50%/52% 46% 54% 48%;
+  background:radial-gradient(circle at 34% 28%,#ff7b7b,#c5141f 35%,#750710 100%);
+  box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 5px rgba(90,0,8,.35);transition:transform .6s,opacity .6s}
+.seal span:first-child{clip-path:polygon(0 0,55% 0,44% 35%,58% 62%,46% 100%,0 100%)}
+.seal span:last-child{clip-path:polygon(55% 0,100% 0,100% 100%,46% 100%,58% 62%,44% 35%)}
+
+#hint{margin-top:32px;font-style:italic;font-size:1.05rem;text-shadow:0 2px 6px #000}
+
+/* opening sequence */
+.breaking .seal span:first-child{transform:translate(-45%,25%) rotate(-28deg);opacity:0}
+.breaking .seal span:last-child{transform:translate(45%,25%) rotate(28deg);opacity:0}
+.flipping .flap{transform:rotateX(180deg)}
+.flipped .flap{z-index:1}
+.sliding .letter{transform:translateY(-62%)}
+.sliding .address{opacity:.9}
+
+/* revealed card */
+#reveal{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  background:rgba(40,3,9,.82);visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s}
+#reveal.show{visibility:visible;opacity:1}
+.frame{flex:1;min-height:0;width:100%;position:relative}
+#invite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 10px 25px rgba(0,0,0,.5))}
+#status{min-height:1.4em;text-align:center;font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.actions button{padding:12px 20px;border-radius:40px;background:var(--cream);color:var(--wine)}
+.actions .yes{background:var(--gold)}
+.actions button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.actions .close{background:transparent;color:var(--cream);text-decoration:underline}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<main id="stage">
+  <button id="envelope" aria-label="Open your invitation">
+    <span class="layer back"></span>
+    <span class="letter"><img class="art" alt=""></span>
+    <span class="layer pocket"><i class="l"></i><i class="r"></i><i class="b"></i></span>
+    <span class="address" id="to"></span>
+    <span class="flap"><span class="face outer"></span><span class="face inner"></span></span>
+    <span class="seal" aria-hidden="true"><span>❄</span><span>❄</span></span>
+  </button>
+  <p id="hint">Tap the envelope to open</p>
+</main>
+
+<section id="reveal" aria-label="Your invitation">
+  <div class="frame"><img id="invite" class="art" alt="Omar’s Winter Party, 31 December, 5:00 PM to 12:00 AM. Dress code: pajamas. E87 Nyoum October."></div>
+  <p id="status" role="status"></p>
+  <div class="actions">
+    <button class="yes" id="yes" aria-pressed="false">Count Me In! 🎉</button>
+    <button id="no" aria-pressed="false">Can’t Make It</button>
+    <button class="close" id="close">Close Envelope</button>
+  </div>
+</section>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ========== EDIT THESE ========== */
+const CONFIG = {
+  image: 'catty.jpeg',   // your artwork, in the same folder as this file
+  guest: 'Catty',             // default name; or add ?to=Name to the link
+  whatsapp: ''               // optional: your number with country code, digits only (e.g. '2010...')
+};
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const guest = new URLSearchParams(location.search).get('to') || CONFIG.guest;
+$('to').textContent = `To: ${guest} ✨`;
+document.querySelectorAll('.art').forEach(img => img.src = CONFIG.image);
+$('invite').onerror = () => $('status').textContent = `Image not found. Put ${CONFIG.image} next to index.html.`;
+
+/* ---------- Open and close ---------- */
+const env = $('envelope'), stage = $('stage'), reveal = $('reveal');
+let busy = false, timers = [];
+reveal.inert = true;
+const later = (ms, fn) => timers.push(setTimeout(fn, calm ? 0 : ms));
+
+env.onclick = () => {
+  if (busy) return;
+  busy = true;
+  env.classList.add('breaking');
+  later(450, () => env.classList.add('flipping'));
+  later(900, () => env.classList.add('flipped'));      // flap moves behind the card
+  later(1300, () => env.classList.add('sliding'));
+  later(2300, expand);
+};
+
+/* Grow the big card from where the small one sits */
+function expand() {
+  const from = env.querySelector('.letter').getBoundingClientRect();
+  reveal.inert = false;
+  reveal.classList.add('show');
+  stage.classList.add('gone');
+  stage.inert = true;
+  const to = $('invite').getBoundingClientRect();
+  if (!calm) $('invite').animate([
+    { transform: `translateY(${from.top + from.height/2 - to.top - to.height/2}px) scale(${from.height / to.height})` },
+    { transform: 'none' }
+  ], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  $('yes').focus({ preventScroll: true });
+}
+
+$('close').onclick = () => {
+  timers.forEach(clearTimeout); timers = [];
+  reveal.classList.remove('show');
+  reveal.inert = true;
+  stage.classList.remove('gone');
+  stage.inert = false;
+  env.className = '';
+  setTimeout(() => { busy = false; env.focus(); }, 900);
+};
+
+/* ---------- RSVP ---------- */
+function rsvp(coming) {
+  $('yes').setAttribute('aria-pressed', coming);
+  $('no').setAttribute('aria-pressed', !coming);
+  $('status').textContent = coming ? `Yay, ${guest}! Bring your pajamas.` : `We’ll miss you, ${guest}.`;
+  if (coming && !calm) burst();
+  if (CONFIG.whatsapp) {
+    const msg = `${guest}: ${coming ? 'Count me in! 🎉' : 'I can’t make it.'}`;
+    window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  } else {
+    $('status').textContent += ' Now message Omar to let him know.';
+  }
+}
+$('yes').onclick = () => rsvp(true);
+$('no').onclick = () => rsvp(false);
+
+/* ---------- Bokeh, snow and confetti ---------- */
+for (let i = 0; i < 12; i++) {
+  const b = document.createElement('div'), s = 40 + Math.random() * 110;
+  b.className = 'bokeh';
+  b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*90}%;top:${Math.random()*90}%;animation-delay:${-Math.random()*8}s`;
+  document.body.prepend(b);
+}
+
+const snow = $('snow'), fx = $('confetti'), sc = snow.getContext('2d'), cc = fx.getContext('2d');
+let W, H, bits = [];
+function resize() {
+  W = snow.width = fx.width = innerWidth;
+  H = snow.height = fx.height = innerHeight;
+}
+addEventListener('resize', resize); resize();
+
+const flakes = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.5 }));
+
+function burst() {
+  const colors = ['#e4bd72', '#fff', '#e79aa3', '#d52b35', '#3f7a4a'];
+  for (let i = 0; i < 140; i++) bits.push({
+    x: W/2, y: H*.85, vx: (Math.random()-.5)*14, vy: -6 - Math.random()*13,
+    a: Math.random()*6, c: colors[i % colors.length], life: 130
+  });
+}
+
+function frame(t) {
+  sc.clearRect(0, 0, W, H);
+  sc.fillStyle = 'rgba(255,255,255,.8)';
+  for (const f of flakes) {
+    if (!calm) f.y = (f.y + f.r * .0005) % 1;
+    sc.beginPath();
+    sc.arc(f.x*W + Math.sin(t/1500 + f.r*9)*14, f.y*H, f.r, 0, 7);
+    sc.fill();
+  }
+  cc.clearRect(0, 0, W, H);
+  bits = bits.filter(p => p.life-- > 0);
+  for (const p of bits) {
+    p.vy += .35; p.vx *= .98; p.x += p.vx; p.y += p.vy; p.a += .2;
+    cc.save(); cc.translate(p.x, p.y); cc.rotate(p.a);
+    cc.fillStyle = p.c; cc.fillRect(-4, -3, 8, 6 * Math.cos(p.a)); cc.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
